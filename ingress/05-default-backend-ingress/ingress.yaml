@@ -1,0 +1,54 @@
+# Ingress with a default backend and traffic splitting
+# Demonstrates canary/weighted routing via annotations and a catch-all backend
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: contoso-default-backend-ingress
+  namespace: contoso
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  defaultBackend:
+    service:
+      name: fallback-service
+      port:
+        number: 80
+  tls:
+  - hosts:
+    - app.contoso.com
+    secretName: contoso-tls-secret
+  rules:
+  - host: app.contoso.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: frontend
+            port:
+              number: 80
+---
+# Canary ingress for weighted traffic splitting (NGINX-specific pattern)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: contoso-canary-ingress
+  namespace: contoso
+  annotations:
+    nginx.ingress.kubernetes.io/canary: "true"
+    nginx.ingress.kubernetes.io/canary-weight: "20"
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: app.contoso.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: frontend-v2
+            port:
+              number: 80

@@ -1,0 +1,52 @@
+# Ingress with NGINX-specific annotations
+# Demonstrates common annotation-based features that need conversion to Gateway API
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: contoso-annotated-ingress
+  namespace: contoso
+  annotations:
+    # TLS/SSL
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    # Rate limiting
+    nginx.ingress.kubernetes.io/limit-rps: "10"
+    # Timeouts
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "30"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "60"
+    # CORS
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://app.contoso.com"
+    nginx.ingress.kubernetes.io/cors-allow-methods: "GET, POST, PUT, DELETE, OPTIONS"
+    # URL rewrite
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    # Request size
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    # Custom headers
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "X-Frame-Options: DENY";
+      more_set_headers "X-Content-Type-Options: nosniff";
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - api.contoso.com
+    secretName: contoso-api-tls
+  rules:
+  - host: api.contoso.com
+    http:
+      paths:
+      - path: /api(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: backend-api
+            port:
+              number: 8080
+      - path: /health
+        pathType: Exact
+        backend:
+          service:
+            name: health-check
+            port:
+              number: 8080

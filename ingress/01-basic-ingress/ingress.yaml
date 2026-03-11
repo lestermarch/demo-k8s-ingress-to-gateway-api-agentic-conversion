@@ -1,0 +1,36 @@
+# Basic Ingress with path-based routing
+# Routes traffic for a simple web application with a frontend and API backend
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: contoso-app-ingress
+  namespace: contoso
+  annotations:
+    kubernetes.io/ingress.class: nginx
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: app.contoso.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: frontend
+            port:
+              number: 80
+      - path: /api
+        pathType: Prefix
+        backend:
+          service:
+            name: backend-api
+            port:
+              number: 8080
+      - path: /api/v2
+        pathType: Prefix
+        backend:
+          service:
+            name: backend-api-v2
+            port:
+              number: 8080

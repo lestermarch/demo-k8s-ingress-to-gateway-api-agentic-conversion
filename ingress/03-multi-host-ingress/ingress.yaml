@@ -1,0 +1,58 @@
+# Multi-host Ingress with name-based virtual hosting
+# Routes traffic to different services based on hostname
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: contoso-multi-host-ingress
+  namespace: contoso
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - shop.contoso.com
+    secretName: shop-tls-secret
+  - hosts:
+    - admin.contoso.com
+    secretName: admin-tls-secret
+  rules:
+  - host: shop.contoso.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: shop-frontend
+            port:
+              number: 80
+      - path: /products
+        pathType: Prefix
+        backend:
+          service:
+            name: product-catalog
+            port:
+              number: 8080
+      - path: /cart
+        pathType: Prefix
+        backend:
+          service:
+            name: cart-service
+            port:
+              number: 8080
+  - host: admin.contoso.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: admin-dashboard
+            port:
+              number: 80
+      - path: /api/reports
+        pathType: Prefix
+        backend:
+          service:
+            name: reporting-service
+            port:
+              number: 8080
